@@ -6,10 +6,8 @@ import mysql.connector
 
 app = Flask(__name__)
 
-app.secret_key = os.environ.get(
-    "FLASK_SECRET_KEY",
-    "chave-local-nicolasti"
-)
+app.secret_key = os.environ["FLASK_SECRET_KEY"]
+
 
 
 # ==========================================
