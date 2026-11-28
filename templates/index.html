@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nicolas Printer Diagnostic</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <!-- =========================
+             SIDEBAR
+        ========================== -->
+
+        <aside class="sidebar">
+
+            <div class="brand">
+
+                <div class="brand-icon">
+                    🖨️
+                </div>
+
+                <div class="brand-text">
+
+                    <h1>NicolasTI</h1>
+
+                    <span>
+                        Printer Diagnostic
+                    </span>
+
+                </div>
+
+            </div>
+
+            <nav class="menu">
+
+                <a href="#" class="menu-item active">
+
+                    <span class="menu-icon">
+                        ▣
+                    </span>
+
+                    <span>
+                        Dashboard
+                    </span>
+
+                </a>
+
+                <a href="#" class="menu-item">
+
+                    <span class="menu-icon">
+                        🖨
+                    </span>
+
+                    <span>
+                        Impressoras
+                    </span>
+
+                </a>
+
+                <a href="#" class="menu-item">
+
+                    <span class="menu-icon">
+                        🔧
+                    </span>
+
+                    <span>
+                        Diagnóstico
+                    </span>
+
+                </a>
+
+                <a href="#" class="menu-item">
+
+                    <span class="menu-icon">
+                        ⚠
+                    </span>
+
+                    <span>
+                        Problemas
+                    </span>
+
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+
+                <span>
+                    Sistema de TI
+                </span>
+
+                <strong>
+                    v1.0
+                </strong>
+
+            </div>
+
+        </aside>
+
+
+        <!-- =========================
+             CONTEÚDO PRINCIPAL
+        ========================== -->
+
+        <main class="content">
+
+
+            <!-- =========================
+                 HEADER
+            ========================== -->
+
+            <header class="topbar">
+
+                <div class="page-title">
+
+                    <span class="eyebrow">
+                        SISTEMA DE MANUTENÇÃO
+                    </span>
+
+                    <h2>
+                        Dashboard
+                    </h2>
+
+                    <p>
+                        Gerencie e diagnostique suas impressoras.
+                    </p>
+
+                </div>
+
+                <div class="system-status">
+
+                    <span class="status-dot"></span>
+
+                    <span>
+                        Sistema online
+                    </span>
+
+                </div>
+
+            </header>
+
+
+            <!-- =========================
+                 ESTATÍSTICAS
+            ========================== -->
+
+            <section class="stats">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon blue">
+                        🖨
+                    </div>
+
+                    <div class="stat-content">
+
+                        <span>
+                            Total de impressoras
+                        </span>
+
+                        <strong>
+                            {{ impressoras|length }}
+                        </strong>
+
+                        <small>
+                            Equipamentos cadastrados
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon orange">
+                        ⚠
+                    </div>
+
+                    <div class="stat-content">
+
+                        <span>
+                            Problemas cadastrados
+                        </span>
+
+                        <strong>
+                            {{ problemas|length }}
+                        </strong>
+
+                        <small>
+                            Tipos de problemas
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon green">
+                        ✓
+                    </div>
+
+                    <div class="stat-content">
+
+                        <span>
+                            Status do sistema
+                        </span>
+
+                        <strong>
+                            Online
+                        </strong>
+
+                        <small>
+                            Operação normal
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================
+                 CADASTRO DE IMPRESSORAS
+            ========================== -->
+
+            <section class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="section-label">
+                            EQUIPAMENTOS
+                        </span>
+
+                        <h3>
+                            Cadastrar impressora
+                        </h3>
+
+                        <p>
+                            Registre um novo equipamento no sistema.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <form
+                    action="{{ url_for('cadastrar_impressora') }}"
+                    method="POST"
+                >
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="marca">
+                                Marca
+                            </label>
+
+                            <input
+                                type="text"
+                                id="marca"
+                                name="marca"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="modelo">
+                                Modelo
+                            </label>
+
+                            <input
+                                type="text"
+                                id="modelo"
+                                name="modelo"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="tipo">
+                                Tipo
+                            </label>
+
+                            <input
+                                type="text"
+                                id="tipo"
+                                name="tipo"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="patrimonio">
+                                Patrimônio
+                            </label>
+
+                            <input
+                                type="text"
+                                id="patrimonio"
+                                name="patrimonio"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="setor">
+                                Setor
+                            </label>
+
+                            <input
+                                type="text"
+                                id="setor"
+                                name="setor"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        class="diagnostic-button"
+                    >
+                        Cadastrar impressora
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <!-- =========================
+                 DIAGNÓSTICO
+            ========================== -->
+
+            <section class="panel diagnostic-panel">
+
+
+                <!-- MENSAGENS DO FLASK -->
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+
+                    {% if messages %}
+
+                        {% for category, message in messages %}
+
+                            <div
+                                class="flash-message flash-{{ category }}"
+                                role="alert"
+                            >
+                                {{ message }}
+                            </div>
+
+                        {% endfor %}
+
+                    {% endif %}
+
+                {% endwith %}
+
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="section-label">
+                            MANUTENÇÃO
+                        </span>
+
+                        <h3>
+                            Diagnóstico de impressora
+                        </h3>
+
+                        <p>
+                            Selecione a impressora e o problema identificado.
+                        </p>
+
+                    </div>
+
+
+                    <div class="panel-icon">
+                        🔧
+                    </div>
+
+                </div>
+
+
+                <!-- FORMULÁRIO DE DIAGNÓSTICO -->
+
+                <form
+                    action="{{ url_for('cadastrar_diagnostico') }}"
+                    method="POST"
+                >
+
+                    <div class="form-grid">
+
+
+                        <!-- SELEÇÃO DA IMPRESSORA -->
+
+                        <div class="form-group">
+
+                            <label for="impressora">
+                                Impressora
+                            </label>
+
+                            <select
+                                id="impressora"
+                                name="impressora_id"
+                                required
+                            >
+
+                                <option value="">
+                                    Selecione uma impressora
+                                </option>
+
+                                {% for impressora in impressoras %}
+
+                                    <option value="{{ impressora.id }}">
+
+                                        {{ impressora.marca }}
+                                        {{ impressora.modelo }}
+
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- SELEÇÃO DO PROBLEMA -->
+
+                        <div class="form-group">
+
+                            <label for="problema">
+                                Problema identificado
+                            </label>
+
+                            <select
+                                id="problema"
+                                name="problema_id"
+                                required
+                            >
+
+                                <option value="">
+                                    Selecione o problema
+                                </option>
+
+                                {% for problema in problemas %}
+
+                                    <option value="{{ problema.id }}">
+
+                                        {{ problema.nome }}
+
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- OBSERVAÇÕES -->
+
+                        <div class="form-group">
+
+                            <label for="observacoes">
+                                Observações (opcional)
+                            </label>
+
+                            <textarea
+                                id="observacoes"
+                                name="observacoes"
+                                rows="4"
+                                placeholder="Descreva detalhes encontrados durante a análise..."
+                            ></textarea>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <!-- BOTÃO DE ENVIO -->
+
+                    <button
+                        type="submit"
+                        class="diagnostic-button"
+                    >
+
+                        <span>
+                            🔍
+                        </span>
+
+                        Registrar diagnóstico
+
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <!-- =========================
+                 IMPRESSORAS CADASTRADAS
+            ========================== -->
+
+            <section class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="section-label">
+                            EQUIPAMENTOS
+                        </span>
+
+                        <h3>
+                            Impressoras cadastradas
+                        </h3>
+
+                        <p>
+                            Equipamentos registrados no sistema.
+                        </p>
+
+                    </div>
+
+
+                    <span class="equipment-count">
+
+                        {{ impressoras|length }}
+
+                        equipamentos
+
+                    </span>
+
+                </div>
+
+
+                {% if impressoras %}
+
+
+                    <div class="printer-grid">
+
+
+                        {% for impressora in impressoras %}
+
+
+                            <article class="printer-card">
+
+
+                                <div class="printer-card-header">
+
+
+                                    <div class="printer-icon">
+                                        🖨️
+                                    </div>
+
+
+                                    <span class="registered">
+                                        ● Cadastrada
+                                    </span>
+
+
+                                </div>
+
+
+                                <h4>
+
+                                    {{ impressora.marca }}
+
+                                    {{ impressora.modelo }}
+
+                                </h4>
+
+
+                                <div class="printer-info">
+
+
+                                    <div class="info-row">
+
+                                        <span>
+                                            Tipo
+                                        </span>
+
+                                        <strong>
+                                            {{ impressora.tipo }}
+                                        </strong>
+
+                                    </div>
+
+
+                                    <div class="info-row">
+
+                                        <span>
+                                            Patrimônio
+                                        </span>
+
+                                        <strong>
+                                            {{ impressora.patrimonio }}
+                                        </strong>
+
+                                    </div>
+
+
+                                    <div class="info-row">
+
+                                        <span>
+                                            Setor
+                                        </span>
+
+                                        <strong>
+                                            {{ impressora.setor }}
+                                        </strong>
+
+                                    </div>
+
+
+                                </div>
+
+
+                                <button
+                                    type="button"
+                                    class="details-button"
+                                >
+
+                                    Ver detalhes
+
+                                    <span>
+                                        →
+                                    </span>
+
+                                </button>
+
+
+                            </article>
+
+
+                        {% endfor %}
+
+
+                    </div>
+
+
+                {% else %}
+
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">
+                            🖨️
+                        </div>
+
+                        <h4>
+                            Nenhuma impressora cadastrada
+                        </h4>
+
+                        <p>
+                            Cadastre uma impressora para começar.
+                        </p>
+
+                    </div>
+
+
+                {% endif %}
+
+
+            </section>
+
+
+            <!-- =========================
+                 HISTÓRICO DE DIAGNÓSTICOS
+            ========================== -->
+
+            <section class="panel history-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="section-label">
+                            MANUTENÇÃO
+                        </span>
+
+                        <h3>
+                            Histórico de diagnósticos
+                        </h3>
+
+                        <p>
+                            Acompanhe os registros de manutenção das impressoras.
+                        </p>
+
+                    </div>
+
+                    <span class="equipment-count">
+                        {{ diagnosticos|length }} registros
+                    </span>
+
+                </div>
+
+
+                {% if diagnosticos %}
+                    <div class="history-search">
+
+    <label for="historicoBusca">
+        Pesquisar diagnósticos
+    </label>
+
+    <input
+        type="search"
+        id="historicoBusca"
+        placeholder="Buscar por impressora, problema, status ou ID..."
+        autocomplete="off"
+    >
+
+    <span id="historicoResultado" aria-live="polite"></span>
+
+</div>
+                    <div class="history-table-container">
+
+                        <table class="history-table" id="tabelaHistorico">
+
+                            <thead>
+
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Impressora</th>
+                                    <th>Problema</th>
+                                    <th>Observações</th>
+                                    <th>Status</th>
+                                    <th>Data</th>
+                                    <th>Ações</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {% for diagnostico in diagnosticos %}
+
+                                    <tr>
+
+                                        <td>
+                                            #{{ diagnostico.id }}
+                                        </td>
+
+                                        <td>
+                                            <strong>
+                                                {{ diagnostico.marca }}
+                                                {{ diagnostico.modelo }}
+                                            </strong>
+                                        </td>
+
+                                        <td>
+                                            {{ diagnostico.problema }}
+                                        </td>
+
+                                        <td>
+                                            {{ diagnostico.observacoes or 'Sem observações' }}
+                                        </td>
+
+                                        <td>
+
+                                            <span class="history-status status-{{ diagnostico.status }}">
+                                                {{ diagnostico.status|replace('_', ' ')|capitalize }}
+                                            </span>
+
+                                        </td>
+
+                                        <td>
+                                            {{ diagnostico.created_at.strftime('%d/%m/%Y %H:%M') if diagnostico.created_at else 'Não informado' }}
+                                        </td>
+
+                                        <!-- ATUALIZAR STATUS -->
+
+                                        <td>
+
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for('atualizar_status_diagnostico') }}"
+                                                class="status-update-form"
+                                            >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="diagnostico_id"
+                                                    value="{{ diagnostico.id }}"
+                                                >
+
+                                                <select
+                                                    name="status"
+                                                    aria-label="Novo status do diagnóstico {{ diagnostico.id }}"
+                                                    required
+                                                >
+
+                                                    <option
+                                                        value="aberto"
+                                                        {% if diagnostico.status == 'aberto' %}selected{% endif %}
+                                                    >
+                                                        Aberto
+                                                    </option>
+
+                                                    <option
+                                                        value="em_andamento"
+                                                        {% if diagnostico.status == 'em_andamento' %}selected{% endif %}
+                                                    >
+                                                        Em andamento
+                                                    </option>
+
+                                                    <option
+                                                        value="concluido"
+                                                        {% if diagnostico.status == 'concluido' %}selected{% endif %}
+                                                    >
+                                                        Concluído
+                                                    </option>
+
+                                                    <option
+                                                        value="cancelado"
+                                                        {% if diagnostico.status == 'cancelado' %}selected{% endif %}
+                                                    >
+                                                        Cancelado
+                                                    </option>
+
+                                                </select>
+
+                                                <button
+                                                    type="submit"
+                                                    class="status-update-button"
+                                                >
+                                                    Salvar
+                                                </button>
+
+                                            </form>
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                {% else %}
+
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">
+                            📋
+                        </div>
+
+                        <h4>
+                            Nenhum diagnóstico registrado
+                        </h4>
+
+                        <p>
+                            Os diagnósticos cadastrados aparecerão nesta seção.
+                        </p>
+
+                    </div>
+
+
+                {% endif %}
+
+            </section>
+
+
+            <!-- =========================
+                 FOOTER
+            ========================== -->
+
+            <footer>
+
+                <span>
+                    Nicolas Printer Diagnostic
+                </span>
+
+                <span class="footer-separator">
+                    •
+                </span>
+
+                <span>
+                    Desenvolvido por NicolasTI
+                </span>
+
+            </footer>
+
+
+        </main>
+
+    </div>
+<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</body>
+
+</html>

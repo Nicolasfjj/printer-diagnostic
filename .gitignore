@@ -1,0 +1,45 @@
+
+# Ambiente virtual
+venv/
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Banco de dados
+*.sql
+*.sqlite3
+*.db
+
+# Logs
+*.log
+logs/
+
+# Backups
+*.bak
+*.backup
+*.old
+
+# Backups do projeto
+backup*/
+*.bak-*
+
+# Backups e versões antigas
+backup*/
+backups/
+*.bak*
+*.backup*
+
+# Dumps e exportações de banco de dados
+*.sql
+*.dump
+*.sqlite
+*.sqlite3
+
+# Arquivos temporários
+*.tmp
+*.swp
+*~
