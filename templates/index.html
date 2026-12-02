@@ -265,6 +265,8 @@
                     method="POST"
                 >
 
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                     <div class="form-grid">
 
                         <div class="form-group">
@@ -277,6 +279,7 @@
                                 type="text"
                                 id="marca"
                                 name="marca"
+                                maxlength="50"
                                 required
                             >
 
@@ -293,6 +296,7 @@
                                 type="text"
                                 id="modelo"
                                 name="modelo"
+                                maxlength="100"
                                 required
                             >
 
@@ -309,6 +313,7 @@
                                 type="text"
                                 id="tipo"
                                 name="tipo"
+                                maxlength="50"
                                 required
                             >
 
@@ -325,6 +330,7 @@
                                 type="text"
                                 id="patrimonio"
                                 name="patrimonio"
+                                maxlength="50"
                                 required
                             >
 
@@ -341,6 +347,7 @@
                                 type="text"
                                 id="setor"
                                 name="setor"
+                                maxlength="100"
                                 required
                             >
 
@@ -422,6 +429,9 @@
                     action="{{ url_for('cadastrar_diagnostico') }}"
                     method="POST"
                 >
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
 
                     <div class="form-grid">
 
@@ -505,6 +515,7 @@
                                 id="observacoes"
                                 name="observacoes"
                                 rows="4"
+                                maxlength="5000"
                                 placeholder="Descreva detalhes encontrados durante a análise..."
                             ></textarea>
 
@@ -735,20 +746,21 @@
                 {% if diagnosticos %}
                     <div class="history-search">
 
-    <label for="historicoBusca">
-        Pesquisar diagnósticos
-    </label>
+                        <label for="historicoBusca">
+                            Pesquisar diagnósticos
+                        </label>
 
-    <input
-        type="search"
-        id="historicoBusca"
-        placeholder="Buscar por impressora, problema, status ou ID..."
-        autocomplete="off"
-    >
+                        <input
+                            type="search"
+                            id="historicoBusca"
+                            placeholder="Buscar por impressora, problema, status ou ID..."
+                            autocomplete="off"
+                        >
 
-    <span id="historicoResultado" aria-live="polite"></span>
+                        <span id="historicoResultado" aria-live="polite"></span>
 
-</div>
+                    </div>
+
                     <div class="history-table-container">
 
                         <table class="history-table" id="tabelaHistorico">
@@ -813,6 +825,8 @@
                                                 action="{{ url_for('atualizar_status_diagnostico') }}"
                                                 class="status-update-form"
                                             >
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
 
                                                 <input
                                                     type="hidden"
@@ -927,7 +941,9 @@
         </main>
 
     </div>
-<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+
 </body>
 
 </html>

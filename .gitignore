@@ -43,3 +43,9 @@ backups/
 *.tmp
 *.swp
 *~
+
+# Testes automatizados
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/

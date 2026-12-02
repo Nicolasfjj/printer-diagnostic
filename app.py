@@ -1,13 +1,168 @@
 import os
+from pathlib import Path
+from datetime import timedelta
+
+from dotenv import load_dotenv
 
 from flask import Flask, render_template, request, redirect, url_for, flash
 import mysql.connector
+from flask_wtf.csrf import CSRFProtect, CSRFError
 
+
+# Carregar variáveis do arquivo .env
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(dotenv_path=BASE_DIR / ".env")
+
+
+# ==========================================
+# INICIALIZAÇÃO DA APLICAÇÃO
+# ==========================================
 
 app = Flask(__name__)
 
 app.secret_key = os.environ["FLASK_SECRET_KEY"]
 
+
+# ==========================================
+# CONFIGURAÇÕES DE SEGURANÇA DA SESSÃO
+# ==========================================
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SECURE=False,
+    SESSION_COOKIE_SAMESITE="Lax",
+    PERMANENT_SESSION_LIFETIME=timedelta(days=1)
+)
+
+
+# ==========================================
+# PROTEÇÃO CONTRA ATAQUES CSRF
+# ==========================================
+
+csrf = CSRFProtect(app)
+
+
+# ==========================================
+# TRATAMENTO DE ERROS CSRF
+# ==========================================
+
+@app.errorhandler(CSRFError)
+def tratar_erro_csrf(erro):
+
+    app.logger.warning(
+        "Requisição rejeitada pela proteção CSRF."
+    )
+
+    return """
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Solicitação inválida | Printer Diagnostic</title>
+
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #0d1117;
+                color: #e6edf3;
+                font-family: Arial, sans-serif;
+                padding: 20px;
+            }
+
+            .container {
+                width: 100%;
+                max-width: 480px;
+                padding: 35px;
+                text-align: center;
+                background: #161b22;
+                border: 1px solid #30363d;
+                border-radius: 12px;
+            }
+
+            .codigo {
+                font-size: 52px;
+                font-weight: bold;
+                color: #f85149;
+                margin-bottom: 15px;
+            }
+
+            h1 {
+                font-size: 23px;
+                margin-bottom: 15px;
+            }
+
+            p {
+                color: #8b949e;
+                line-height: 1.6;
+                margin-bottom: 25px;
+            }
+
+            a {
+                display: inline-block;
+                padding: 12px 20px;
+                background: #238636;
+                color: white;
+                text-decoration: none;
+                border-radius: 6px;
+                font-weight: bold;
+            }
+
+            a:hover {
+                background: #2ea043;
+            }
+        </style>
+    </head>
+
+    <body>
+        <main class="container">
+
+            <div class="codigo">400</div>
+
+            <h1>Não foi possível validar sua solicitação</h1>
+
+            <p>
+                Sua solicitação foi rejeitada por uma verificação
+                de segurança. Atualize a página e tente novamente.
+            </p>
+
+            <a href="/">Voltar ao painel</a>
+
+        </main>
+    </body>
+    </html>
+    """, 400
+
+
+# ==========================================
+# CONFIGURAÇÕES
+# ==========================================
+
+LIMITES_IMPRESSORA = {
+    "marca": 50,
+    "modelo": 100,
+    "tipo": 50,
+    "patrimonio": 50,
+    "setor": 100
+}
+
+LIMITE_OBSERVACOES = 5000
+
+STATUS_PERMITIDOS = {
+    "aberto",
+    "em_andamento",
+    "concluido",
+    "cancelado"
+}
 
 
 # ==========================================
@@ -41,6 +196,16 @@ def cadastrar_diagnostico():
     if not impressora_id or not problema_id:
 
         flash("Selecione uma impressora e um problema.", "erro")
+
+        return redirect(url_for("index"))
+
+    # Validar tamanho das observações
+    if len(observacoes) > LIMITE_OBSERVACOES:
+
+        flash(
+            f"As observações não podem ultrapassar {LIMITE_OBSERVACOES} caracteres.",
+            "erro"
+        )
 
         return redirect(url_for("index"))
 
@@ -114,7 +279,7 @@ def cadastrar_diagnostico():
 
     except mysql.connector.Error:
 
-        if conexao:
+        if conexao and conexao.is_connected():
             conexao.rollback()
 
         app.logger.exception(
@@ -128,13 +293,16 @@ def cadastrar_diagnostico():
 
     finally:
 
-        if cursor:
-            cursor.close()
+        try:
+            if cursor:
+                cursor.close()
 
-        if conexao and conexao.is_connected():
-            conexao.close()
+        finally:
+            if conexao and conexao.is_connected():
+                conexao.close()
 
     return redirect(url_for("index"))
+
 
 # ==========================================
 # ATUALIZAR STATUS DO DIAGNÓSTICO
@@ -146,33 +314,32 @@ def atualizar_status_diagnostico():
     diagnostico_id = request.form.get("diagnostico_id", "").strip()
     novo_status = request.form.get("status", "").strip()
 
-    status_permitidos = {
-        "aberto",
-        "em_andamento",
-        "concluido",
-        "cancelado"
-    }
-
     # Validar identificador
     try:
+
         diagnostico_id = int(diagnostico_id)
 
         if diagnostico_id <= 0:
             raise ValueError
 
     except ValueError:
+
         flash("Identificador de diagnóstico inválido.", "erro")
+
         return redirect(url_for("index"))
 
     # Validar status
-    if novo_status not in status_permitidos:
+    if novo_status not in STATUS_PERMITIDOS:
+
         flash("Status inválido.", "erro")
+
         return redirect(url_for("index"))
 
     conexao = None
     cursor = None
 
     try:
+
         conexao = conectar_banco()
         cursor = conexao.cursor()
 
@@ -182,7 +349,9 @@ def atualizar_status_diagnostico():
         )
 
         if cursor.fetchone() is None:
+
             flash("Diagnóstico não encontrado.", "erro")
+
             return redirect(url_for("index"))
 
         cursor.execute(
@@ -203,7 +372,7 @@ def atualizar_status_diagnostico():
 
     except mysql.connector.Error:
 
-        if conexao:
+        if conexao and conexao.is_connected():
             conexao.rollback()
 
         app.logger.exception(
@@ -217,13 +386,17 @@ def atualizar_status_diagnostico():
 
     finally:
 
-        if cursor:
-            cursor.close()
+        try:
+            if cursor:
+                cursor.close()
 
-        if conexao and conexao.is_connected():
-            conexao.close()
+        finally:
+            if conexao and conexao.is_connected():
+                conexao.close()
 
     return redirect(url_for("index"))
+
+
 # ==========================================
 # CADASTRAR IMPRESSORA
 # ==========================================
@@ -241,6 +414,31 @@ def cadastrar_impressora():
     if not all([marca, modelo, tipo, patrimonio, setor]):
 
         flash("Preencha todos os campos.", "erro")
+
+        return redirect(url_for("index"))
+
+    # Organizar os campos recebidos
+    campos = {
+        "marca": marca,
+        "modelo": modelo,
+        "tipo": tipo,
+        "patrimonio": patrimonio,
+        "setor": setor
+    }
+
+    # Validar tamanho máximo dos campos
+    campos_excedidos = [
+        campo
+        for campo, valor in campos.items()
+        if len(valor) > LIMITES_IMPRESSORA[campo]
+    ]
+
+    if campos_excedidos:
+
+        flash(
+            "Um ou mais campos ultrapassaram o limite permitido de caracteres.",
+            "erro"
+        )
 
         return redirect(url_for("index"))
 
@@ -276,7 +474,7 @@ def cadastrar_impressora():
 
     except mysql.connector.Error:
 
-        if conexao:
+        if conexao and conexao.is_connected():
             conexao.rollback()
 
         app.logger.exception(
@@ -290,11 +488,13 @@ def cadastrar_impressora():
 
     finally:
 
-        if cursor:
-            cursor.close()
+        try:
+            if cursor:
+                cursor.close()
 
-        if conexao and conexao.is_connected():
-            conexao.close()
+        finally:
+            if conexao and conexao.is_connected():
+                conexao.close()
 
     return redirect(url_for("index"))
 
@@ -306,10 +506,13 @@ def cadastrar_impressora():
 @app.route("/")
 def index():
 
-    conexao = conectar_banco()
-    cursor = conexao.cursor(dictionary=True)
+    conexao = None
+    cursor = None
 
     try:
+
+        conexao = conectar_banco()
+        cursor = conexao.cursor(dictionary=True)
 
         # Consultar impressoras
         cursor.execute(
@@ -353,10 +556,28 @@ def index():
 
         diagnosticos = cursor.fetchall()
 
+    except mysql.connector.Error:
+
+        app.logger.exception(
+            "Erro ao consultar o banco de dados."
+        )
+
+        flash(
+            "Não foi possível carregar os dados.",
+            "erro"
+        )
+
+        return "Erro ao consultar o banco de dados.", 500
+
     finally:
 
-        cursor.close()
-        conexao.close()
+        try:
+            if cursor:
+                cursor.close()
+
+        finally:
+            if conexao and conexao.is_connected():
+                conexao.close()
 
     return render_template(
         "index.html",
@@ -372,4 +593,8 @@ def index():
 
 if __name__ == "__main__":
 
-    app.run(host="0.0.0.0", port=5001, debug=False)
+    app.run(
+        host="0.0.0.0",
+        port=5001,
+        debug=False
+    )
