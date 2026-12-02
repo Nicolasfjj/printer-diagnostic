@@ -2,24 +2,25 @@
 
 Sistema web para cadastro de impressoras, registro de diagnósticos técnicos e acompanhamento do histórico de atendimentos.
 
-O **Printer Diagnostic** foi desenvolvido como projeto prático de desenvolvimento de software, utilizando Python, Flask e MySQL no backend, com HTML, CSS e JavaScript na interface.
+O **Printer Diagnostic** é um projeto prático de desenvolvimento de software, construído com Python, Flask e MySQL, com interface em HTML, CSS e JavaScript.
 
 ## Objetivo
 
-Centralizar informações de impressoras e diagnósticos técnicos em uma aplicação web, permitindo registrar ocorrências, acompanhar seus status e consultar o histórico.
+Centralizar informações de impressoras e diagnósticos técnicos em uma aplicação web, permitindo registrar ocorrências, acompanhar seus status e consultar o histórico de atendimentos.
 
-## Funcionalidades implementadas
+## Funcionalidades
 
 - Cadastro de impressoras com marca, modelo, tipo, patrimônio e setor.
-- Registro de diagnósticos vinculados a uma impressora e a um problema cadastrado.
-- Inclusão de observações no diagnóstico.
-- Atualização do status de um diagnóstico.
-- Consulta do histórico de diagnósticos, incluindo impressora, problema, observações, status e data.
-- Pesquisa instantânea no histórico, com tratamento de diferenças entre letras maiúsculas/minúsculas e acentuação.
+- Registro de diagnósticos vinculados a impressoras e problemas cadastrados.
+- Inclusão de observações técnicas.
+- Atualização do status dos diagnósticos.
+- Consulta do histórico de atendimentos.
+- Pesquisa dinâmica no histórico, com tratamento de diferenças entre maiúsculas, minúsculas e acentuação.
+- Validação dos dados recebidos pela aplicação.
 
 ### Status dos diagnósticos
 
-A aplicação aceita os seguintes status:
+A aplicação trabalha com os seguintes status:
 
 - `aberto`
 - `em_andamento`
@@ -30,16 +31,20 @@ A aplicação aceita os seguintes status:
 
 | Tecnologia | Finalidade |
 |---|---|
-| Python | Linguagem do backend |
+| Python 3 | Linguagem do backend |
 | Flask | Framework web |
-| MySQL | Banco de dados relacional |
-| MySQL Connector/Python | Conexão entre Python e MySQL |
+| MySQL 8 | Banco de dados relacional |
+| MySQL Connector/Python | Conexão com o banco de dados |
+| Flask-WTF | Proteção CSRF |
+| python-dotenv | Gerenciamento de variáveis de ambiente |
 | HTML5 | Estrutura da interface |
-| CSS3 | Estilização da interface |
-| JavaScript | Pesquisa dinâmica no histórico |
-| Jinja2 | Renderização de templates no Flask |
+| CSS3 | Estilização |
+| JavaScript | Interatividade e pesquisa dinâmica |
+| Jinja2 | Renderização de templates |
+| pytest | Testes automatizados |
+| pytest-cov | Análise de cobertura de testes |
 | Git | Controle de versão |
-| GitHub | Hospedagem do repositório |
+| GitHub | Hospedagem do código-fonte |
 
 ## Estrutura do projeto
 
@@ -47,22 +52,34 @@ A aplicação aceita os seguintes status:
 printer-diagnostic/
 ├── app.py
 ├── requirements.txt
+├── requirements-dev.txt
+├── .env.example
 ├── .gitignore
+├── README.md
+├── static/
+│   ├── style.css
+│   └── script.js
 ├── templates/
 │   └── index.html
-└── static/
-    ├── style.css
-    └── script.js
+└── tests/
+    ├── test_connection.py
+    ├── test_database.py
+    ├── test_index.py
+    ├── test_security.py
+    └── test_validation.py
 ```
+
+> O arquivo `.env` é criado localmente e não deve ser versionado no Git.
 
 ## Requisitos
 
 - Python 3.12 ou compatível com as dependências do projeto.
 - MySQL Server 8.x.
 - Git.
-- `pip` e `venv` (módulos de gerenciamento de pacotes e ambientes virtuais do Python).
+- Docker (opcional, caso queira executar o MySQL em contêiner).
+- `pip` e `venv`.
 
-> O banco de dados e suas tabelas precisam estar previamente criados. Este repositório ainda não inclui um script de criação ou migração do esquema SQL.
+O banco de dados e suas tabelas precisam estar previamente criados. O repositório ainda não inclui scripts de criação ou migração do esquema SQL.
 
 ## Instalação
 
@@ -84,88 +101,161 @@ source venv/bin/activate
 
 ### 3. Instalar as dependências
 
+Para executar a aplicação:
+
 ```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Configurar as variáveis de ambiente
-
-A aplicação utiliza variáveis de ambiente para configurar a conexão com o MySQL:
-
-| Variável | Descrição | Valor padrão no código |
-|---|---|---|
-| `DB_HOST` | Endereço do servidor MySQL | `127.0.0.1` |
-| `DB_PORT` | Porta do MySQL | `3307` |
-| `DB_USER` | Usuário do banco | `printer_user` |
-| `DB_PASSWORD` | Senha do usuário do banco | Obrigatória |
-| `DB_NAME` | Nome do banco de dados | `printer_diagnostic` |
-| `FLASK_SECRET_KEY` | Chave secreta da aplicação Flask | O código atual possui um fallback local inseguro; configure uma chave própria |
-
-Exemplo para uma sessão de terminal no Ubuntu:
+Para executar os testes automatizados:
 
 ```bash
-export DB_HOST="127.0.0.1"
-export DB_PORT="3307"
-export DB_USER="printer_user"
-export DB_PASSWORD="SUA_SENHA_DO_MYSQL"
-export DB_NAME="printer_diagnostic"
-export FLASK_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+pip install -r requirements-dev.txt
 ```
 
-Substitua `SUA_SENHA_DO_MYSQL` pela senha configurada no seu ambiente. Não coloque senhas, tokens ou chaves reais no código-fonte ou no repositório.
+## Configuração do ambiente
 
-> Essas variáveis exportadas ficam disponíveis somente na sessão atual do terminal. Para uso contínuo, configure-as por um mecanismo local e seguro de gerenciamento de ambiente, mantendo os arquivos com credenciais fora do Git.
+A aplicação utiliza variáveis de ambiente para gerenciar as configurações de conexão com o banco de dados e a chave secreta do Flask.
 
-### 5. Preparar o banco de dados
+Crie um arquivo `.env` na raiz do projeto:
 
-Crie o banco `printer_diagnostic` e configure as tabelas utilizadas pela aplicação antes de iniciá-la.
+```bash
+cp .env.example .env
+nano .env
+```
 
-Pelo código atual, a aplicação consulta ou grava as tabelas:
+Configure as variáveis:
 
-- `impressoras`
-- `problemas`
-- `diagnosticos`
+```env
+DB_HOST=127.0.0.1
+DB_PORT=3307
+DB_USER=printer_user
+DB_PASSWORD="SUA_SENHA_DO_MYSQL"
+DB_NAME=printer_diagnostic
 
-As operações dependem, entre outros, dos campos `impressora_id`, `problema_id`, `observacoes`, `status` e `created_at` na tabela de diagnósticos. O esquema completo deve corresponder às consultas SQL implementadas em `app.py`.
+FLASK_SECRET_KEY="SUA_CHAVE_SECRETA"
+```
+
+Gere uma chave secreta forte utilizando Python:
+
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Copie o valor gerado para `FLASK_SECRET_KEY`.
+
+Ajuste as configurações de conexão conforme o ambiente MySQL utilizado.
+
+Restrinja as permissões do arquivo:
+
+```bash
+chmod 600 .env
+```
+
+**Importante:** nunca publique senhas, tokens ou chaves secretas no código-fonte ou no repositório. O arquivo `.env` está protegido pelo `.gitignore`.
+
+## Banco de dados
+
+A aplicação utiliza três tabelas principais:
+
+| Tabela | Finalidade |
+|---|---|
+| `impressoras` | Armazenamento dos dados das impressoras |
+| `problemas` | Cadastro dos tipos de problemas |
+| `diagnosticos` | Registro dos atendimentos e diagnósticos |
+
+A tabela `diagnosticos` utiliza relacionamentos com `impressoras` e `problemas`, além de armazenar observações, status e data de criação.
+
+O esquema SQL precisa corresponder às consultas implementadas em `app.py`.
+
+O usuário MySQL da aplicação deve possuir somente as permissões necessárias para executar suas operações.
 
 ## Execução
 
-Com o ambiente virtual ativado, as variáveis de ambiente configuradas e o banco disponível, execute:
+Com o ambiente virtual ativado, o arquivo `.env` configurado e o banco de dados disponível, execute:
 
 ```bash
 flask --app app run --host 127.0.0.1 --port 5001
 ```
 
-Acesse a aplicação no navegador:
+Acesse pelo navegador:
 
 ```text
 http://127.0.0.1:5001
 ```
 
-> O código atual contém uma chave secreta padrão de desenvolvimento. Antes de qualquer implantação ou publicação em ambiente compartilhado, altere `app.py` para não aceitar esse fallback e exigir `FLASK_SECRET_KEY`. O servidor integrado do Flask é destinado ao desenvolvimento e testes. Para produção, utilize um servidor WSGI apropriado e configure HTTPS, gestão segura de segredos, permissões do banco e demais controles de segurança.
+O comando utiliza o servidor de desenvolvimento do Flask, destinado a testes e desenvolvimento local.
 
-## Banco de dados e integridade
+## Testes automatizados
 
-A aplicação utiliza consultas parametrizadas do MySQL Connector/Python. Nas operações de cadastro e atualização, confirma transações com `commit()` e executa `rollback()` quando ocorre erro de banco de dados.
+O projeto possui testes automatizados implementados com `pytest`.
 
-O usuário MySQL utilizado pela aplicação deve possuir somente as permissões necessárias para as operações executadas.
+Para executar todos os testes:
 
-## Segurança
+```bash
+python -m pytest -v
+```
 
-- Mantenha senhas e chaves secretas fora do controle de versão.
-- Não publique dumps do banco de dados ou dados reais de atendimento.
-- Utilize credenciais específicas para a aplicação, com privilégios mínimos.
-- Defina uma `FLASK_SECRET_KEY` forte e exclusiva para cada ambiente.
-- Não utilize o servidor de desenvolvimento do Flask para exposição pública.
+Para executar os testes com análise de cobertura:
+
+```bash
+python -m pytest --cov=app --cov-report=term-missing
+```
+
+### Cobertura atual
+
+Na última execução registrada:
+
+| Indicador | Resultado |
+|---|---:|
+| Testes automatizados | 41 |
+| Testes aprovados | 41 |
+| Testes reprovados | 0 |
+| Cobertura do `app.py` | 99% |
+
+Os testes contemplam validações, operações de banco de dados, tratamento de erros, conexão e proteção CSRF.
+
+Os resultados podem variar conforme alterações futuras no código.
+
+## Segurança da aplicação
+
+Foram implementados mecanismos de segurança e validação, incluindo:
+
+- Proteção CSRF nas operações POST, utilizando Flask-WTF.
+- Consultas SQL parametrizadas para reduzir riscos de SQL Injection.
+- Validação de campos obrigatórios, identificadores e limites de caracteres.
+- Uso de variáveis de ambiente para credenciais e chaves secretas.
+- Ausência de fallback inseguro para `FLASK_SECRET_KEY`.
+- Tratamento de exceções e rollback em operações de banco de dados.
+- Configurações de cookies de sessão com `HTTPOnly` e `SameSite`.
+- Princípio do menor privilégio nas permissões do usuário MySQL.
+
+### Limitações de segurança
+
+A aplicação ainda não possui autenticação nem autorização de usuários.
+
+A proteção CSRF não substitui esses mecanismos. Portanto, a implementação atual não deve ser considerada pronta para disponibilização pública como serviço.
+
+Para um ambiente de produção, são necessários, entre outros controles:
+
+- Autenticação e autorização.
+- HTTPS e configuração adequada dos cookies de sessão.
+- Servidor WSGI apropriado.
+- Gerenciamento seguro de segredos.
+- Revisão das permissões do banco de dados.
+- Monitoramento, logs e procedimentos de backup.
 
 ## Estado do projeto
 
-Este repositório documenta as funcionalidades identificadas na implementação atual. Recursos adicionais, testes automatizados, migrações de banco de dados, autenticação e implantação em produção devem ser documentados quando forem efetivamente implementados.
+O projeto possui funcionalidades de cadastro, diagnóstico, acompanhamento de atendimentos, validações e testes automatizados.
+
+O desenvolvimento pode evoluir com a implementação de autenticação, autorização, migrações de banco de dados, melhorias de arquitetura e preparação para implantação em produção.
 
 ## Autor
 
 **Nicolas Samuel Corrêa Nascimento**
+
 Técnico em Informática | Graduando em Análise e Desenvolvimento de Sistemas
 
 GitHub: [@Nicolasfjj](https://github.com/Nicolasfjj)
