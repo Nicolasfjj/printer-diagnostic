@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 from datetime import timedelta
-
+from api import criar_blueprint_api
 from dotenv import load_dotenv
 
 from flask import Flask, render_template, request, redirect, url_for, flash
@@ -179,6 +179,16 @@ def conectar_banco():
         database=os.getenv("DB_NAME", "printer_diagnostic"),
         charset="utf8mb4"
     )
+
+# ==========================================
+# REGISTRO DA API REST
+# ==========================================
+
+api_bp = criar_blueprint_api(lambda: conectar_banco())
+
+csrf.exempt(api_bp)
+
+app.register_blueprint(api_bp)
 
 
 # ==========================================

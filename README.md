@@ -51,6 +51,7 @@ A aplicação trabalha com os seguintes status:
 ```text
 printer-diagnostic/
 ├── app.py
+├── api.py
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── .env.example
@@ -62,6 +63,7 @@ printer-diagnostic/
 ├── templates/
 │   └── index.html
 └── tests/
+    ├── test_api.py
     ├── test_connection.py
     ├── test_database.py
     ├── test_index.py
@@ -135,6 +137,7 @@ DB_PASSWORD="SUA_SENHA_DO_MYSQL"
 DB_NAME=printer_diagnostic
 
 FLASK_SECRET_KEY="SUA_CHAVE_SECRETA"
+API_KEY="SUA_CHAVE_DA_API"
 ```
 
 Gere uma chave secreta forte utilizando Python:
@@ -200,7 +203,7 @@ python -m pytest -v
 Para executar os testes com análise de cobertura:
 
 ```bash
-python -m pytest --cov=app --cov-report=term-missing
+python -m pytest --cov=app --cov=api --cov-report=term-missing
 ```
 
 ### Cobertura atual
@@ -209,10 +212,12 @@ Na última execução registrada:
 
 | Indicador | Resultado |
 |---|---:|
-| Testes automatizados | 41 |
-| Testes aprovados | 41 |
+| Testes automatizados | 77 |
+| Testes aprovados | 77 |
 | Testes reprovados | 0 |
 | Cobertura do `app.py` | 99% |
+| Cobertura do `api.py` | 98% |
+| Cobertura global | 99% |
 
 Os testes contemplam validações, operações de banco de dados, tratamento de erros, conexão e proteção CSRF.
 
@@ -245,6 +250,49 @@ Para um ambiente de produção, são necessários, entre outros controles:
 - Gerenciamento seguro de segredos.
 - Revisão das permissões do banco de dados.
 - Monitoramento, logs e procedimentos de backup.
+
+## API REST
+
+O projeto disponibiliza uma API REST desenvolvida com Flask, permitindo que aplicações externas consultem e manipulem dados de impressoras, diagnósticos e problemas.
+
+### Endereço base
+
+`http://127.0.0.1:5001/api/v1`
+
+### Autenticação
+
+Todas as rotas da API exigem autenticação por chave de API utilizando o cabeçalho HTTP `Authorization: Bearer <API_KEY>`, em que `<API_KEY>` representa a chave configurada no arquivo `.env`.
+
+Configure a variável `API_KEY` no arquivo `.env`. Não compartilhe nem publique sua chave real.
+
+### Endpoints disponíveis
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | `/impressoras` | Lista as impressoras |
+| GET | `/impressoras/<id>` | Consulta uma impressora |
+| POST | `/impressoras` | Cadastra uma impressora |
+| GET | `/diagnosticos` | Lista os diagnósticos |
+| GET | `/diagnosticos/<id>` | Consulta um diagnóstico |
+| POST | `/diagnosticos` | Cadastra um diagnóstico |
+| PATCH | `/diagnosticos/<id>/status` | Atualiza o status de um diagnóstico |
+| GET | `/problemas` | Lista os problemas disponíveis |
+
+### Validações
+
+- Cadastro de impressoras exige marca, modelo, tipo, patrimônio e setor.
+- Cadastro de diagnósticos exige identificadores válidos de impressora e problema.
+- O campo `observacoes` é opcional.
+- Novos diagnósticos recebem automaticamente o status `aberto`.
+- Os status permitidos são `aberto`, `em_andamento`, `concluido` e `cancelado`.
+
+### Formato das respostas
+
+Respostas de sucesso utilizam o campo `data`. Nas consultas de listagem, também é retornado o campo `count`.
+
+Respostas de erro utilizam a estrutura `error`, contendo `code` e `message`.
+
+Principais códigos HTTP utilizados: `200`, `201`, `400`, `401`, `404`, `405`, `422`, `500` e `503`.
 
 ## Estado do projeto
 
